@@ -9,3 +9,4 @@
 - Public pages resolve their organisation, call `ITenantContext.Use`, then query normally.
 - Anything that changes who holds a place goes through `Registrations.LockedAsync`.
 - Email is queued as an `EmailSend` row in the same save as the change; only the worker sends.
+- Follow `CODING_STANDARDS.md` when changing code. Where it differs from this file or the existing code, this file and the existing patterns win.
