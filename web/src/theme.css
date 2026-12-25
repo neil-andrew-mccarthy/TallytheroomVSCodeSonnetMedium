@@ -1,0 +1,32 @@
+/* The only place colours are defined. The default Tailwind palette is removed on purpose. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-white: #ffffff;
+
+  --color-brand-green: #10b981;
+  --color-brand-cyan: #06b6d4;
+  --color-brand-indigo: #6366f1;
+  --color-link: #0e7490; /* darker cyan: links and focus rings, meets WCAG AA on white */
+  --color-accent-orange: #f97316;
+  --color-accent-pink: #ec4899;
+
+  --color-text: #0f172a;
+  --color-secondary: #64748b;
+  --color-subtle: #f8fafc;
+  --color-border: #e5e7eb;
+
+  --color-status-hot: #dc2626;
+  --color-status-hot-bg: #fee2e2;
+  --color-status-warm: #b45309;
+  --color-status-warm-bg: #fef3c7;
+  --color-status-cold: #475569;
+  --color-status-cold-bg: #f1f5f9;
+
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --radius-card: 8px;
+}
+
+:root {
+  --brand-gradient: linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #6366f1 100%);
+}

@@ -1,0 +1,60 @@
+name: tallytheroom-sonnet
+
+# Local development only. Ports are offset so other projects on this machine are undisturbed.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ttr
+      POSTGRES_PASSWORD: ttr_dev_only
+      POSTGRES_DB: tallytheroom
+    ports: ['127.0.0.1:5440:5432']
+    volumes: ['db-data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ttr -d tallytheroom']
+      interval: 5s
+      retries: 10
+
+  mail:
+    image: axllent/mailpit:latest
+    ports: ['127.0.0.1:1035:1025', '127.0.0.1:8035:8025']
+
+  # S3-compatible storage for the containerised run. Outside Docker, images are saved to disk.
+  storage:
+    profiles: [app]
+    image: adobe/s3mock:4.7.0
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: tallytheroom
+
+  # Full containerised run: docker compose --profile app up --build
+  api:
+    profiles: [app]
+    build: { context: ., dockerfile: Dockerfile.api }
+    environment:
+      ConnectionStrings__Default: Host=db;Database=tallytheroom;Username=ttr;Password=ttr_dev_only
+      Database__MigrateOnStartup: 'true'
+      # Development only so the session cookie works over plain http on localhost.
+      ASPNETCORE_ENVIRONMENT: Development
+      App__PublicUrl: http://localhost:8290
+      Storage__S3__Bucket: tallytheroom
+      Storage__S3__ServiceUrl: http://storage:9090
+      Storage__S3__AccessKey: dev
+      Storage__S3__SecretKey: dev
+      Storage__S3__Region: us-east-1
+    ports: ['127.0.0.1:8290:8080']
+    depends_on:
+      db: { condition: service_healthy }
+
+  worker:
+    profiles: [app]
+    build: { context: ., dockerfile: Dockerfile.worker }
+    environment:
+      ConnectionStrings__Default: Host=db;Database=tallytheroom;Username=ttr;Password=ttr_dev_only
+      App__PublicUrl: http://localhost:8290
+      Email__Smtp__Host: mail
+      Email__Smtp__Port: '1025'
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  db-data:
